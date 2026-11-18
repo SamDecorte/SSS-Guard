@@ -22,8 +22,18 @@ def instrument(code: bytes) -> bytes:
             rw.insert(call.callee_end, ")")
 
     # --- Rewriter 3: shadow stack ---
-    # TODO
-    print(src.functions(), file=sys.stderr)
+    for func in src.functions():
+        rw.insert(func.body_open, " GUARD_ENTER();")
+
+        for ret in src.returns_in(func):
+            if ret.has_value:
+                rw.replace(ret.start, ret.value_start, "GUARD_RETURN(")
+                rw.replace(ret.value_end, ret.end, ");")
+            else:
+                rw.replace(ret.start, ret.end, "GUARD_RETURN_VOID();")
+
+        if func.is_void and func.falls_off_end:
+            rw.insert(func.body_close, "GUARD_RETURN_VOID();\n")
 
     # --- Rewriter 1: registration + seal ---
     for func in src.functions():
