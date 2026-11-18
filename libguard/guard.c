@@ -29,7 +29,7 @@ static void **shadow_stack_end = NULL;
 static void **shadow_stack_top = NULL;
 
 
-__attribute__((constructor)) static void guard_init(void)
+__attribute__((constructor(101))) static void guard_init(void)
 {
     // You can use this function to initialize the libguard library before any other code runs.
 
