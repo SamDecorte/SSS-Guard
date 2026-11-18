@@ -1,5 +1,9 @@
 build/
 
+# Local-only assignment text and AI agent context
+ASSIGNMENT.md
+CLAUDE.local.md
+
 # Prerequisites
 *.d
 
@@ -57,3 +61,8 @@ dkms.conf
 *.dwo
 # Course assignment text (not to be pushed)
 assignment.txt
+
+# guardcc: generated files and Python environment
+*.guard.c
+rewriter/.venv/
+__pycache__/
