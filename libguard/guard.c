@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include <pthread.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -24,9 +25,13 @@ static unsigned int is_sealed = 0;
 // Variables for 1.3
 #define SHADOW_STACK_ENTRIES 65536 // Room for 512KB
 
-static void **shadow_stack_start = NULL;
-static void **shadow_stack_end = NULL;
-static void **shadow_stack_top = NULL;
+// Part 3: one shadow stack per thread, freed when the thread exits
+static __thread void **shadow_stack_start = NULL;
+static __thread void **shadow_stack_end = NULL;
+static __thread void **shadow_stack_top = NULL;
+
+static pthread_key_t shadow_stack_key;
+static pthread_once_t shadow_stack_key_once = PTHREAD_ONCE_INIT;
 
 
 __attribute__((constructor)) static void guard_init(void)
@@ -114,11 +119,43 @@ _Noreturn void guard_violation(const char *what, const void *addr,
     abort();
 }
 
+static size_t shadow_stack_page_size(void)
+{
+    long page_size = sysconf(_SC_PAGESIZE);
+    if (page_size <= 0) {
+        guard_abort("failed to get the page size");
+    }
+    return (size_t)page_size;
+}
+
+static size_t shadow_stack_mapping_size(void)
+{
+    return 2 * shadow_stack_page_size() + SHADOW_STACK_ENTRIES * sizeof(void *);
+}
+
+// Called by pthread when a thread exits, with the address of its mapping.
+static void shadow_stack_free(void *memory)
+{
+    if (munmap(memory, shadow_stack_mapping_size()) != 0) {
+        guard_abort("failed to free the shadow stack");
+    }
+    shadow_stack_start = NULL;
+    shadow_stack_end = NULL;
+    shadow_stack_top = NULL;
+}
+
+static void shadow_stack_make_key(void)
+{
+    if (pthread_key_create(&shadow_stack_key, shadow_stack_free) != 0) {
+        guard_abort("failed to create the shadow stack key");
+    }
+}
+
 static void shadow_stack_init(void)
 {
-    size_t page_size = sysconf(_SC_PAGESIZE); // Usually 4 KB
+    size_t page_size = shadow_stack_page_size(); // Usually 4 KB
     size_t stack_size = SHADOW_STACK_ENTRIES * sizeof(void *);
-    size_t total_size = page_size + stack_size + page_size;
+    size_t total_size = shadow_stack_mapping_size();
 
     char *memory = mmap(NULL, total_size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); // Reserve one extra page before and after it + everything starts with no access
     if (memory == MAP_FAILED) {
@@ -135,6 +172,14 @@ static void shadow_stack_init(void)
     shadow_stack_start = (void **)usable_part;
     shadow_stack_end = shadow_stack_start + SHADOW_STACK_ENTRIES;
     shadow_stack_top = shadow_stack_start;
+
+    // Free this thread's stack when it exits (the OS frees the main thread's)
+    if (pthread_once(&shadow_stack_key_once, shadow_stack_make_key) != 0) {
+        guard_abort("failed to create the shadow stack key");
+    }
+    if (pthread_setspecific(shadow_stack_key, memory) != 0) {
+        guard_abort("failed to register the shadow stack for cleanup");
+    }
 }
 
 void guard_ss_push(void *ret)
