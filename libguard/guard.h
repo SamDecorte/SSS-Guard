@@ -12,6 +12,8 @@
 #ifndef GUARD_H
 #define GUARD_H
 
+#include <setjmp.h>
+
 /* ------------------------------------------------------------------ */
 /* Valid call target table                                            */
 /* ------------------------------------------------------------------ */
@@ -59,6 +61,8 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
 #define GUARD_ENTER()         ((void)0)
 #define GUARD_RETURN(expr)    return (expr)
 #define GUARD_RETURN_VOID()   return
+#define GUARD_SETJMP(env)     setjmp(env)
+#define GUARD_LONGJMP(env, v) longjmp(env, v)
 
 #else
 
@@ -88,6 +92,10 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
         guard_ss_check_pop(__builtin_return_address(0), __FILE__, __LINE__); \
         return; \
     } while (0) // also just do-while(0) for easy use
+
+/* TODO Part 3: keep the shadow stack in sync across longjmp. */
+#define GUARD_SETJMP(env)     setjmp(env)
+#define GUARD_LONGJMP(env, v) longjmp(env, v)
 
 #endif /* GUARD_DISABLE */
 
