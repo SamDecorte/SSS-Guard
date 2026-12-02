@@ -23,7 +23,9 @@ BENIGN  := callbacks api_demo fork_icall icall_once ss_nested robust
 # Detect tests: guarded build must stop with a "guard: ..." error.
 DETECT  := fptr_midfunc deep_recursion register_after_seal
 # Attack tests: hijack when plain, blocked when guarded.
-ATTACK  := fptr_overwrite ret_overwrite fptr_libc ret_to_registered
+ATTACK  := fptr_overwrite ret_overwrite ret_to_registered
+# fptr_libc is not listed: libc functions are valid targets since Part 3,
+# so it is a bypass (Part 4), not a blocked attack.
 
 # run_tests.sh reads these, so the lists live in one place.
 export BENIGN DETECT ATTACK
