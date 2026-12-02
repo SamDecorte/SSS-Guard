@@ -51,6 +51,13 @@ void guard_ss_push(void *ret);
  * A mismatch is a violation. */
 void guard_ss_check_pop(void *ret, const char *file, int line);
 
+/* Record the shadow stack depth for env. Returns env. */
+void *guard_setjmp_mark(void *env);
+
+/* Restore the depth recorded for env. Returns env. Unknown env, or a
+ * frame that already returned, is a violation. */
+void *guard_longjmp_restore(void *env, const char *file, int line);
+
 /* ------------------------------------------------------------------ */
 /* Instrumentation macros                                             */
 /* ------------------------------------------------------------------ */
@@ -93,9 +100,10 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
         return; \
     } while (0) // also just do-while(0) for easy use
 
-/* TODO Part 3: keep the shadow stack in sync across longjmp. */
-#define GUARD_SETJMP(env)     setjmp(env)
-#define GUARD_LONGJMP(env, v) longjmp(env, v)
+/* setjmp stays the outer call, so GUARD_SETJMP may be used wherever the
+ * C standard allows setjmp. */
+#define GUARD_SETJMP(env)     setjmp(guard_setjmp_mark(env))
+#define GUARD_LONGJMP(env, v) longjmp(guard_longjmp_restore(env, __FILE__, __LINE__), v)
 
 #endif /* GUARD_DISABLE */
 

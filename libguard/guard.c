@@ -210,3 +210,57 @@ void guard_ss_check_pop(void *ret, const char *file, int line)
     }
 }
 
+
+// Part 3: setjmp/longjmp. Remember the shadow stack depth at each setjmp
+// (per jmp_buf, per thread) and go back to it at longjmp.
+#define SETJMP_SLOTS 32
+
+static __thread struct {
+    void *env;
+    size_t depth;
+} setjmp_table[SETJMP_SLOTS];
+
+static size_t shadow_stack_depth(void)
+{
+    return shadow_stack_start == NULL ? 0 : (size_t)(shadow_stack_top - shadow_stack_start);
+}
+
+void *guard_setjmp_mark(void *env)
+{
+    size_t depth = shadow_stack_depth();
+    size_t free_slot = SETJMP_SLOTS;
+
+    for (size_t i = 0; i < SETJMP_SLOTS; i++) {
+        // Drop the old entry for this env, and entries of frames that returned
+        if (setjmp_table[i].env == env || setjmp_table[i].depth > depth) {
+            setjmp_table[i].env = NULL;
+        }
+        if (setjmp_table[i].env == NULL && free_slot == SETJMP_SLOTS) {
+            free_slot = i;
+        }
+    }
+    if (free_slot == SETJMP_SLOTS) {
+        guard_abort("too many active setjmp buffers");
+    }
+
+    setjmp_table[free_slot].env = env;
+    setjmp_table[free_slot].depth = depth;
+    return env;
+}
+
+void *guard_longjmp_restore(void *env, const char *file, int line)
+{
+    for (size_t i = 0; i < SETJMP_SLOTS; i++) {
+        if (setjmp_table[i].env == env) {
+            // longjmp may only unwind, never jump into a frame that returned
+            if (setjmp_table[i].depth > shadow_stack_depth()) {
+                break;
+            }
+            if (shadow_stack_start != NULL) {
+                shadow_stack_top = shadow_stack_start + setjmp_table[i].depth;
+            }
+            return env;
+        }
+    }
+    guard_violation("longjmp", env, file, line);
+}
