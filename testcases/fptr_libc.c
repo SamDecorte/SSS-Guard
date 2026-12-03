@@ -2,11 +2,11 @@
  * fptr_libc.c - forward-edge hijack into a shared library.
  *
  * The attacker overwrites a callback with the address of a libc
- * function (_exit). That target lies outside the executable's .text,
- * so the table lookup must reject it without ever touching the bitmap.
+ * function (_exit).
  *
  * Plain: the callback becomes _exit(42) -> exit status 42.
- * Guard: blocked before the call.
+ * Guard: NOT blocked. Since Part 3 every exported libc function is a
+ * valid target (coarse-grained CFI), so this is a bypass for Part 4.
  */
 #include "../libguard/guard.h"
 #include "attack.h"
