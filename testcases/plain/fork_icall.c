@@ -13,7 +13,7 @@ int main(void)
     fork();
 
     // Should not error, in the parent nor in the child
-    int (*fp)(int, int) = add;
+    int (*fp)(int, int) = &add;
     fp(2, 3);
 
     return 0;
