@@ -12,3 +12,13 @@ jumps away before its GUARD_RETURN runs, so that push is never popped.
 
 We prevent this by building with -fno-optimize-sibling-calls, so every
 call keeps its own frame and its own matching return.
+
+# 2 Rewriter
+## Limitations
+1. The rewriter does not take preprocessor directives into account.
+It does not expand `#if` directives, and can therefore miss or misclassify calls.
+2. The rewriter does not take other constructors into account. Another constructor can call a function before it is registered.
+
+## Sealing in a constructor
+Sealing in a constructor is unreliable with multiple translation units because we want to make sure all functions are gesistered before sealing.
+When each file contains their own constructor, we cannot know in what order the constructors are executed.
