@@ -62,6 +62,9 @@ dkms.conf
 # Course assignment text (not to be pushed)
 assignment.txt
 
+# macOS
+.DS_Store
+
 # guardcc: generated files and Python environment
 *.guard.c
 rewriter/.venv/

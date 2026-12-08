@@ -12,6 +12,8 @@
 #ifndef GUARD_H
 #define GUARD_H
 
+#include <setjmp.h>
+
 /* ------------------------------------------------------------------ */
 /* Valid call target table                                            */
 /* ------------------------------------------------------------------ */
@@ -49,6 +51,13 @@ void guard_ss_push(void *ret);
  * A mismatch is a violation. */
 void guard_ss_check_pop(void *ret, const char *file, int line);
 
+/* Record the shadow stack depth for env. Returns env. */
+void *guard_setjmp_mark(void *env);
+
+/* Restore the depth recorded for env. Returns env. Unknown env, or a
+ * frame that already returned, is a violation. */
+void *guard_longjmp_restore(void *env, const char *file, int line);
+
 /* ------------------------------------------------------------------ */
 /* Instrumentation macros                                             */
 /* ------------------------------------------------------------------ */
@@ -59,6 +68,8 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
 #define GUARD_ENTER()         ((void)0)
 #define GUARD_RETURN(expr)    return (expr)
 #define GUARD_RETURN_VOID()   return
+#define GUARD_SETJMP(env)     setjmp(env)
+#define GUARD_LONGJMP(env, v) longjmp(env, v)
 
 #else
 
@@ -75,7 +86,7 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
  * NOTE: Must evaluate the expression before the shadow stack check. (done)*/
 #define GUARD_RETURN(expr) \
     do { \
-        __auto_type guard_saved_value = (expr); \
+        __auto_type guard_saved_value = (expr); /* __auto_type decays arrays ("str") to pointers */ \
         guard_ss_check_pop(__builtin_return_address(0), __FILE__, __LINE__); \
         return guard_saved_value; \
     } while (0) // just use a do-while(0) loop to make it possible to use multilining...
@@ -88,6 +99,11 @@ void guard_ss_check_pop(void *ret, const char *file, int line);
         guard_ss_check_pop(__builtin_return_address(0), __FILE__, __LINE__); \
         return; \
     } while (0) // also just do-while(0) for easy use
+
+/* setjmp stays the outer call, so GUARD_SETJMP may be used wherever the
+ * C standard allows setjmp. */
+#define GUARD_SETJMP(env)     setjmp(guard_setjmp_mark(env))
+#define GUARD_LONGJMP(env, v) longjmp(guard_longjmp_restore(env, __FILE__, __LINE__), v)
 
 #endif /* GUARD_DISABLE */
 
