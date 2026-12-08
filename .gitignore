@@ -1,5 +1,9 @@
 build/
 
+# Local-only assignment text and AI agent context
+ASSIGNMENT.md
+CLAUDE.local.md
+
 # Prerequisites
 *.d
 
@@ -60,3 +64,8 @@ assignment.txt
 
 # macOS
 .DS_Store
+
+# guardcc: generated files and Python environment
+*.guard.c
+rewriter/.venv/
+__pycache__/

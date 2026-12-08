@@ -45,6 +45,38 @@ for t in $DETECT; do
   else ok "$t (detect)"; fi
 done
 
+# --- guardcc tests ---
+echo "-- Running guardcc callback rewrite test --"
+if ./guardcc testcases/plain/callbacks.c -o build/callbacks_plain; then
+  rewritten=testcases/plain/callbacks.guard.c
+  wrapped_count=$(grep -c 'GUARD_ICALL(' "$rewritten" || true)
+  if [ "$wrapped_count" -eq 4 ] \
+      && grep -Eq 'GUARD_ICALL\(fp\)\(2, 3\)' "$rewritten" \
+      && grep -Eq 'GUARD_ICALL\(o\.fn\)\(2, 3\)' "$rewritten" \
+      && grep -Eq 'GUARD_ICALL\(table\[1\]\)\(2, 3\)' "$rewritten" \
+      && grep -Eq 'GUARD_ICALL\(pick\(0\)\)\(4, 5\)' "$rewritten" \
+      && grep -Eq 'add\(1, 1\)' "$rewritten" \
+      && ! grep -Eq 'GUARD_ICALL\(add\(' "$rewritten"; then
+    ok "guardcc wraps indirect calls only"
+  else
+    no "guardcc wraps indirect calls only" "expected exactly four indirect-call wrappers and an unwrapped direct call"
+  fi
+else
+  no "guardcc wraps indirect calls only" "failed to compile callbacks.c"
+fi
+
+echo "-- Running guardcc multi-translation-unit test --"
+if ./guardcc testcases/plain/multi_tu_b.c testcases/plain/multi_tu_a.c -o build/multi_tu_plain; then
+  if output=$(./build/multi_tu_plain 2>&1); then
+    ok "guardcc multi-translation-unit program runs"
+  else
+    code=$?
+    no "guardcc multi-translation-unit program runs" "exited $code: $output"
+  fi
+else
+  no "guardcc multi-translation-unit program runs" "failed to compile multi_tu sources"
+fi
+
 # --- attacks: plain hijacks, guarded blocks before win() ---
 for t in $ATTACK; do
   echo "-- $t --"

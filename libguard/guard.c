@@ -37,7 +37,7 @@ static pthread_key_t shadow_stack_key;
 static pthread_once_t shadow_stack_key_once = PTHREAD_ONCE_INIT;
 
 
-__attribute__((constructor)) static void guard_init(void)
+__attribute__((constructor(101))) static void guard_init(void)
 {
     // You can use this function to initialize the libguard library before any other code runs.
 
