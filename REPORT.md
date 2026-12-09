@@ -22,3 +22,33 @@ It does not expand `#if` directives, and can therefore miss or misclassify calls
 ## Sealing in a constructor
 Sealing in a constructor is unreliable with multiple translation units because we want to make sure all functions are gesistered before sealing.
 When each file contains their own constructor, we cannot know in what order the constructors are executed.
+
+# 3 Evaluation
+## Security analysis
+
+## Performance analysis
+
+The performance analysis was done on a recursive Fibonacci sample (`perf_*.c`).
+
+### Plain
+
+Over ten runs: median (wall) time of
+0.913675 s
+
+### Forward edge
+
+Over ten runs: median (wall) time of
+0.944342 s
+
+### Backward edge
+
+Over ten runs: median (wall) time of
+2.555802 s
+
+### Overhead
+
+Forward edge:
+3.3564 %
+
+Backward edge:
+179.7 %
