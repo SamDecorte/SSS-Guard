@@ -28,27 +28,27 @@ When each file contains their own constructor, we cannot know in what order the 
 
 ## Performance analysis
 
-The performance analysis was done on a recursive Fibonacci sample (`perf_*.c`).
+The performance analysis was done on a recursive Fibonacci sample (`testcases/perf_*.c`).
 
 ### Plain
 
 Over ten runs: median (wall) time of
-0.913675 s
+0.863664 s
 
 ### Forward edge
 
 Over ten runs: median (wall) time of
-0.944342 s
+2.561950 s
 
 ### Backward edge
 
 Over ten runs: median (wall) time of
-2.555802 s
+2.478902 s
 
 ### Overhead
 
 Forward edge:
-3.3564 %
+196.6 %
 
 Backward edge:
-179.7 %
+187.0 %

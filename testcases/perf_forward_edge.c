@@ -8,7 +8,8 @@ unsigned long fib(unsigned long n) {
         return n;
     }
 
-    unsigned long result = fib(n - 1) + fib(n - 2);
+    unsigned long (*fp)(unsigned long) = &fib;
+    unsigned long result = GUARD_ICALL(fp)(n - 1) + GUARD_ICALL(fp)(n - 2);
     return result;
 }
 
