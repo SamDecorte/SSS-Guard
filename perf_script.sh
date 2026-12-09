@@ -1,5 +1,5 @@
 median_time() {
-    local cmd=$1 runs=${2:-10} s e
+    local cmd=$1 runs=10 s e
     for i in $(seq 1 "$runs"); do
         s=$EPOCHREALTIME
         $cmd >/dev/null
