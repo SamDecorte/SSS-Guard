@@ -19,7 +19,7 @@ BUILD   := build
 LIB     := $(BUILD)/guard.o
 
 # Benign tests: exit 0 and same stdout with and without Guard.
-BENIGN  := callbacks api_demo fork_icall icall_once ss_nested robust perf_backward_edge perf_forward_edge perf_plain
+BENIGN  := callbacks api_demo fork_icall icall_once ss_nested robust perf_backward_edge perf_forward_edge perf_plain bypass
 # Detect tests: guarded build must stop with a "guard: ..." error.
 DETECT  := fptr_midfunc deep_recursion register_after_seal
 # Attack tests: hijack when plain, blocked when guarded.

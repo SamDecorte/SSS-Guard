@@ -33,26 +33,28 @@ If an attacker were to change argument values, Guard will not catch this.
 3. An attacker with write access to the shadow stack can overwrite the return address in both the program under attack and the shadow stack.
 This allows an attacker to jump to arbitrary addresses.
 
+`testcases/bypass.c` is an example of a data-only attack, that Guard does not protect against.
+
 ## Performance analysis
 
 The performance analysis was done on a recursive Fibonacci sample (`testcases/perf_*.c`).
 
-### Plain
+**Uninstrumented**
 
 Over ten runs: median (wall) time of
 0.863664 s.
 
-### Forward edge
+**Forward edge**
 
 Over ten runs: median (wall) time of
 2.561950 s.
 
-### Backward edge
+**Backward edge**
 
 Over ten runs: median (wall) time of
 2.478902 s.
 
-### Overhead
+**Overhead**
 
 Forward edge:
 196.6 %
