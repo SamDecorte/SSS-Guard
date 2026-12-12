@@ -20,7 +20,7 @@ For example, it does not expand `#if` directives, and can therefore miss or misc
 2. The rewriter does not take other constructors into account. Another constructor can call a function before it is registered.
 
 ## Sealing in a constructor
-Sealing in a constructor is unreliable with multiple translation units because we want to make sure all functions are gesistered before sealing.
+Sealing in a constructor is unreliable with multiple translation units because we want to make sure all functions are registered before sealing.
 When each file contains their own constructor, we cannot know in what order the constructors are executed.
 
 # 3 Evaluation
@@ -28,8 +28,8 @@ When each file contains their own constructor, we cannot know in what order the 
 Three attacks that Guard does not stop:
 1. The CFI is coarse-grained: it only registers valid targets, but does not take the caller into account.
 An attacker can still jump to a different (validated) target that was not meant to be called by a certain caller.
-2. Guard only looks at function calls, not function arguments.
-If an attacker were to change argument values, Guard will not catch this.
+2. The shadow stack only keeps track of return addresses, not data. This means that data can be freely changed without detection.
+This allows, for example, an attacker to influence branching decisions and change the taken control flow path.
 3. An attacker with write access to the shadow stack can overwrite the return address in both the program under attack and the shadow stack.
 This allows an attacker to jump to arbitrary addresses.
 
@@ -39,25 +39,22 @@ This allows an attacker to jump to arbitrary addresses.
 
 The performance analysis was done on a recursive Fibonacci sample (`testcases/perf_*.c`).
 
-**Uninstrumented**
-
+**Uninstrumented.**
 Over ten runs: median (wall) time of
 0.863664 s.
 
-**Forward edge**
-
+**Forward edge.**
 Over ten runs: median (wall) time of
 2.561950 s.
 
-**Backward edge**
-
+**Backward edge.**
 Over ten runs: median (wall) time of
 2.478902 s.
 
-**Overhead**
-
-Forward edge:
+**Overhead.** From the performance results, we can calculate the overhead of the solution.
+The forward edge protection has 
 196.6 %
-
-Backward edge:
+overhead,
+and the backward edge protection has
 187.0 %
+overhead.
