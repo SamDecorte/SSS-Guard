@@ -19,7 +19,9 @@ BUILD   := build
 LIB     := $(BUILD)/guard.o
 
 # Benign tests: exit 0 and same stdout with and without Guard.
-BENIGN  := callbacks api_demo fork_icall icall_once ss_nested robust
+BENIGN  := callbacks api_demo fork_icall icall_once ss_nested robust perf_backward_edge perf_forward_edge perf_plain
+# Built by `make`, but intentionally not run by the test suite.
+BUILD_ONLY := bypass
 # Detect tests: guarded build must stop with a "guard: ..." error.
 DETECT  := fptr_midfunc deep_recursion register_after_seal
 # Attack tests: hijack when plain, blocked when guarded.
@@ -32,6 +34,7 @@ export BENIGN DETECT ATTACK
 
 .PHONY: all test clean
 all: $(addprefix $(BUILD)/,$(BENIGN) $(DETECT)) \
+     $(addprefix $(BUILD)/,$(BUILD_ONLY)) \
      $(addprefix $(BUILD)/,$(addsuffix .plain,$(BENIGN) $(ATTACK))) \
      $(addprefix $(BUILD)/,$(addsuffix .guard,$(ATTACK)))
 
